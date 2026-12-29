@@ -45,6 +45,22 @@ class TaskStore:
                 "SELECT name FROM sqlite_master WHERE type='table' LIMIT 1"
             ).fetchone():
                 raise RuntimeError("Refusing unrecognized existing database")
+            if version == VERSION:
+                # Do not alter an unrelated database simply because user_version
+                # happens to equal ours. Check the authoritative table signatures.
+                expected = {
+                    "tasks": "id owner idempotency_key request priority capability state attempts result error created_at updated_at",
+                    "task_events": "event_id task_id timestamp actor action outcome",
+                    "workers": "id capabilities available last_seen ram_free_mib gpu_free_mib",
+                    "leases": "task_id worker_id token_hash expires",
+                    "receipts": "task_id worker_id token_hash state payload",
+                    "documents": "id owner title source version checksum text created_at",
+                    "documents_fts": "doc_id title text",
+                }
+                for table, columns in expected.items():
+                    found = [row["name"] for row in db.execute(f"PRAGMA table_info({table})")]
+                    if found != columns.split():
+                        raise RuntimeError("Refusing unrecognized database table signature")
             if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
                 raise RuntimeError("Cannot enable WAL")
             with db:

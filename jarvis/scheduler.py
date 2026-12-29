@@ -71,7 +71,7 @@ class Scheduler:
             db.execute("BEGIN IMMEDIATE")
             self.recover(db, self.clock())
 
-    def claim(self, worker, capabilities):
+    def claim(self, worker, capabilities, min_ram=0, min_gpu=0):
         with self.store.connect() as db, db:
             db.execute("BEGIN IMMEDIATE")
             timestamp = self.clock()
@@ -79,6 +79,11 @@ class Scheduler:
             row = db.execute("SELECT * FROM workers WHERE id=?", (worker,)).fetchone()
             if (not row or not row["available"]
                     or timestamp - row["last_seen"] > self.stale_seconds):
+                return None
+            if ((min_ram and (row["ram_free_mib"] is None or row["ram_free_mib"] < min_ram))
+                    or (min_gpu and (row["gpu_free_mib"] is None or row["gpu_free_mib"] < min_gpu))
+                    or set(json.loads(row["capabilities"])) != set(capabilities)):
+                # A changed grant requires a fresh heartbeat.
                 return None
             if db.execute("SELECT 1 FROM leases WHERE worker_id=?", (worker,)).fetchone():
                 return None

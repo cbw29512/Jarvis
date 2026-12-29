@@ -1,4 +1,4 @@
 *
 !requirements.txt
 !jarvis/
-!jarvis/*.py
+!jarvis/**

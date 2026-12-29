@@ -2,11 +2,11 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
-Capability = Literal["reasoning", "research", "creative_story", "artwork", "vision", "assembly", "test.echo"]
+Capability = Literal["conversation", "engineering", "operations.health", "reasoning", "research", "creative_story", "artwork", "vision", "assembly", "test.echo"]
 CAPABILITIES = frozenset(Capability.__args__)
 # These are text/read-only requests. No production execution is enabled
 # by default; production retries require an artifact-side idempotency contract.
-RETRYABLE = frozenset({"reasoning", "test.echo"})
+RETRYABLE = frozenset({"conversation", "engineering", "operations.health", "research", "reasoning", "test.echo"})
 MAX_ATTEMPTS = 2
 
 class StrictModel(BaseModel):
@@ -35,3 +35,7 @@ class DocumentInput(StrictModel):
     source: str = Field(min_length=1, max_length=500)
     version: str = Field(min_length=1, max_length=100)
     text: str = Field(min_length=1, max_length=64000)
+
+
+class KnowledgeQuery(StrictModel):
+    query: str = Field(min_length=1, max_length=500)

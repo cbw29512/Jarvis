@@ -1,4 +1,4 @@
-name: jarvis01
+name: jarvis03-qualification
 services:
   coordinator:
     build: .

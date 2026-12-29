@@ -11,11 +11,13 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from . import __version__
 from .auth import matches, parse_grants
 from .contracts import Submission
+from .dashboard_api import dashboard_router
 from .knowledge import Knowledge
 from .knowledge_api import knowledge_router
 from .scheduler import Scheduler
@@ -66,6 +68,12 @@ def create_app(db_path: Path, token: str, worker_config=None):
                                 headers={"WWW-Authenticate": "Bearer"})
         return "operator"
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request: Request, exc: RequestValidationError):
+        return JSONResponse(status_code=422, content={"detail": [
+            {"loc": e["loc"], "type": e["type"]} for e in exc.errors()
+        ]})
+
     @app.exception_handler(sqlite3.Error)
     async def storage_error(_request: Request, exc: sqlite3.Error):
         LOG.error("Database operation failed: %s", type(exc).__name__)
@@ -113,7 +121,8 @@ def create_app(db_path: Path, token: str, worker_config=None):
         # The status of a revoked grant is not advertised as active.
         return [row for row in scheduler.status() if row["id"] in grants]
 
-    app.include_router(worker_router(scheduler, grants, bearer))
+    app.include_router(dashboard_router())
+    app.include_router(worker_router(scheduler, grants, bearer, knowledge))
     app.include_router(knowledge_router(knowledge, operator))
     return app
 

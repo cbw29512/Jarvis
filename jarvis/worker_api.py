@@ -6,11 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from .auth import matches
-from .contracts import Heartbeat, LeaseRequest, Finish
+from .contracts import Heartbeat, LeaseRequest, Finish, KnowledgeQuery
 from .store import Conflict
 
 
-def worker_router(scheduler, grants, bearer):
+def worker_router(scheduler, grants, bearer, knowledge):
     router = APIRouter(prefix="/v1/workers/{worker_id}")
 
     def authorize(worker_id: str, credentials: Annotated[
@@ -33,7 +33,7 @@ def worker_router(scheduler, grants, bearer):
 
     @router.post("/claim")
     def claim(worker_id: str, grant: Annotated[object, Depends(authorize)]):
-        return scheduler.claim(worker_id, grant.capabilities)
+        return scheduler.claim(worker_id, grant.capabilities, grant.min_ram_mib, grant.min_gpu_mib)
 
     @router.post("/tasks/{task_id}/renew")
     def renew(worker_id: str, task_id: UUID, body: LeaseRequest,
@@ -50,5 +50,13 @@ def worker_router(scheduler, grants, bearer):
             return scheduler.finish(worker_id, str(task_id), body.token, body.state, body.payload)
         except Conflict as exc:
             raise HTTPException(409, str(exc)) from exc
+
+    @router.post("/knowledge/search")
+    def search_knowledge(worker_id: str, body: KnowledgeQuery,
+                         grant: Annotated[object, Depends(authorize)]):
+        if "research" not in grant.capabilities:
+            raise HTTPException(403, "Knowledge search not granted")
+        # Only operator-owned, explicitly ingested source text; no write route.
+        return knowledge.search("operator", body.query, 5)
 
     return router

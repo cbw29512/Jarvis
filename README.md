@@ -1,39 +1,42 @@
-# JARVIS — isolated qualification build 0.2.0
+# JARVIS — isolated integration qualification 0.3.0
 
-A single local assistant coordinating specialized workers. Existing assistants,
-creative tools, model runtimes and other projects remain untouched during
-qualification. This is a development build, not a certified deployment.
+One local assistant coordinating specialized workers. This is a **staged
+qualification candidate**, not a production migration or certification of
+physical computers. Existing assistants, creative tools, model runtimes and
+other projects remain untouched.
 
-## Current scope
-- CPU-only FastAPI coordinator, SQLite WAL, authenticated task submission and
-  durable audit events.
-- Worker-scoped credentials, capability restrictions, resource-floor checks,
-  heartbeat status, atomic claims and expiring leases. Only reasoning and test
-  echo tasks may be automatically reclaimed; expired production tasks fail for
-  review. There is no production worker in this release.
-- Explicit local source ingestion and FTS5 retrieval with version/checksum and
-  source metadata. Source content remains operator-supplied and unverified.
-- A pure wake-word/silence state machine for finalized transcriptions. Actual
-  microphones, speech detection, Tab5 and ASR integration remain untested.
+## Scope
+- Reuses the 0.2 FastAPI / SQLite coordinator, durable task and audit events,
+  capability-scoped workers, resource floors, leases and receipt replay.
+- Four role profiles, bounded worker runtime, actor-bound mutual TLS gateway
+  for the loopback API, and synthetic four-role concurrency tests.
+- Read-only local reference retrieval with source/version/checksum/excerpt,
+  explicit unknown, bounded local model adapter contracts, and fixed loopback
+  RPG health observation. Real adapters are blocked by the activation gate.
+- Finalized-ASR voice adapter with durable submission outbox, generation-safe
+  Talk/Silent switching, automatic endpointing, and loopback text dashboard.
+  Actual microphone/Tab5 integration is still pending.
+- Separate deterministic role packages with manifest-based preflight.
 
-## Local isolated checks
-Use a separate checkout and Python 3.12 virtual environment. Run from the
-repository root:
+## Isolated tests
+From a separate repository checkout, create a Python 3.12 environment and use
+the pinned test requirements. OpenSSL CLI is required for disposable TLS tests.
 
     python -m venv .venv
     .venv/bin/python -m pip install -r requirements-test.txt
     .venv/bin/python -m unittest discover -s tests -v
 
-On Windows use .venv\Scripts\python.exe instead. Tests use temporary databases
-and loopback HTTP with synthetic workers. They do not call any AI model.
+Windows: use .venv\Scripts\python.exe instead. Tests use temporary databases,
+synthetic worker/models and loopback, not live machines or production services.
 
-The Docker definition is staged for a later CPU-only deployment gate. It has
-no GPU access, uses a dedicated volume and a loopback port, and defaults to
-no worker grants. Docker image build and deployment have not been qualified.
-Do not run it on a production host until the deployment gate is approved.
+    python deployment/build_packages.py --out staged --source-revision FULL_COMMIT_SHA
 
-## Next gates
-See [architecture and qualification contract](docs/architecture.md).
+This only writes local ZIP files. It does not install or deploy to any machine.
+The staged target gate must be separately approved. Never point this build at
+old assistant/RPG databases, reuse existing credentials, change model residency
+or expose the loopback API over the network.
+
+Read [architecture](docs/architecture.md), [integration contract](docs/qualification-0.3.md)
+and [qualification record](docs/qualification-results.md) before any live test.
 Keep credentials, model files, private logs, personal data, and local machine
-configuration out of this public repository. Do not copy live SQLite files
-or change existing services during qualification.
+configuration out of this public repository.

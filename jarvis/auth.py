@@ -14,7 +14,7 @@ class Grant:
 
 
 def valid_token(token):
-    return isinstance(token, str) and token.isascii() and 32 <= len(token) <= 128
+    return isinstance(token, str) and all(33 <= ord(c) <= 126 for c in token) and 32 <= len(token) <= 128
 
 
 def matches(supplied, expected):

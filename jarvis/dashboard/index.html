@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS · Qualification</title><link rel="stylesheet" href="/dashboard/style.css">
+<script defer src="/dashboard/app.js"></script></head>
+<body><main><header><p class="muted">LOCAL QUALIFICATION</p><h1>JARVIS</h1><p id="health">Checking coordinator…</p></header>
+<section><h2>New request</h2><label for="token">Operator token</label><input id="token" type="password" autocomplete="off" spellcheck="false">
+<label for="cap">Capability</label><select id="cap"><option value="conversation">Conversation</option><option value="operations.health">RPG health (read-only)</option><option value="research">Local reference (look up)</option><option value="engineering">Engineering draft</option><option value="reasoning">Expert reasoning</option><option value="test.echo">Qualification echo</option></select>
+<label for="request">Request</label><textarea id="request" rows="3" maxlength="4000"></textarea>
+<button id="submit">Submit request</button><p id="message" role="status"></p></section>
+<section><h2>Workers</h2><div id="workers">Enter your token to view worker status.</div></section>
+<section><h2>Tasks and activity</h2><button id="refresh">Refresh</button><div id="tasks"></div></section></main></body></html>
