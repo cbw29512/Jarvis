@@ -43,21 +43,43 @@ class VoiceOutbox:
             db.execute("INSERT INTO voice_outbox VALUES (?,?,?,NULL)", (key, text, route(text)))
         return key
 
+    def lookup(self, key):
+        """Load the immutable submission and any acknowledged task ID."""
+        with closing(sqlite3.connect(self.path)) as db:
+            db.row_factory = sqlite3.Row
+            row = db.execute("SELECT * FROM voice_outbox WHERE submission_key=?", (key,)).fetchone()
+            if row is None:
+                raise KeyError("Unknown voice submission")
+            return dict(row)
+
+    def accept(self, key, client):
+        # Reuse the persisted key even if the coordinator committed but its
+        # response was lost. Acknowledged submissions never get resubmitted.
+        row = self.lookup(key)
+        if row["task_id"] is not None:
+            return row["task_id"]
+        result = client.call("submit", body={"idempotency_key": key,
+                            "request": row["request"], "capability": row["capability"]})
+        if not isinstance(result.get("id"), str) or not result["id"]:
+            raise ValueError("Coordinator did not acknowledge task")
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("""UPDATE voice_outbox SET task_id=?
+                          WHERE submission_key=? AND task_id IS NULL""",
+                       (result["id"], key))
+            saved = db.execute("SELECT task_id FROM voice_outbox WHERE submission_key=?",
+                               (key,)).fetchone()[0]
+            if saved != result["id"]:
+                raise RuntimeError("Coordinator acknowledgement conflict")
+        return saved
+
     def flush(self, client):
         with closing(sqlite3.connect(self.path)) as db:
-            pending = db.execute("""SELECT submission_key,request,capability
-                                    FROM voice_outbox WHERE task_id IS NULL ORDER BY rowid""").fetchall()
+            pending = db.execute("""SELECT submission_key FROM voice_outbox
+                                    WHERE task_id IS NULL ORDER BY rowid""").fetchall()
         accepted = []
-        for key, text, capability in pending:
+        for (key,) in pending:
             try:
-                row = client.call("submit", body={"idempotency_key": key, "request": text,
-                                                  "capability": capability})
-                if not isinstance(row.get("id"), str):
-                    raise ValueError("Coordinator did not acknowledge task")
-                with closing(sqlite3.connect(self.path)) as db, db:
-                    db.execute("UPDATE voice_outbox SET task_id=? WHERE submission_key=?",
-                               (row["id"], key))
-                accepted.append(row["id"])
+                accepted.append(self.accept(key, client))
             except Exception as exc:
                 LOG.warning("Voice request pending retry: %s", type(exc).__name__)
                 break
