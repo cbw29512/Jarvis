@@ -18,9 +18,9 @@ The public repository contains sanitized source, contracts, tests, and deploymen
 
 | Host / device | Primary responsibility | Migration rule |
 |---|---|---|
-| MacBookAI (192.168.50.33) | **JARVIS big brain**: expert reasoning, specialist knowledge, complex planning and production-quality review | Reuse the existing Penny/Mac worker and its model/runtime stack. Verify a tool-free, bounded reasoning interface before connecting it to JARVIS. Preserve creative/render workloads. |
+| MacBookAI | **JARVIS big brain**: expert reasoning, specialist knowledge, complex planning and production-quality review | Reuse the existing Penny/Mac worker and its model/runtime stack. Verify a tool-free, bounded reasoning interface before connecting it to JARVIS. Preserve creative/render workloads. |
 | NucBox K10 | Always-on coordinator, durable state, local services, operations dashboard, monitoring, local model/fallback | Reuse Penny service supervision, telemetry, recovery, and local model infrastructure. Keep JARVIS API and state isolated. Protect NeverEnding RPG and its data. |
-| LAPTOPAI (192.168.50.221) | Voice/ASR specialist and existing audio inference endpoint | Reuse the existing Whisper/ASR service and encrypted tunnel. Verify its exact API contract and latency before routing live voice. |
+| LAPTOPAI | Voice/ASR specialist and existing audio inference endpoint | Reuse the existing Whisper/ASR service and encrypted tunnel. Verify its exact API contract and latency before routing live voice. |
 | Windows desktop | Engineering, vision, development and qualification worker | Reuse existing Windows tooling and worker infrastructure. Do not assume GPU capacity beyond the verified RTX 4060 Ti 8 GB. |
 | M5Stack Tab5 | Physical voice terminal: Jarvis wake word, automatic end-of-speech submission, spoken response, Talk/Silent | Reuse the proven Penny receiver, display, audio and transport components behind a JARVIS adapter. No firmware flash until shadow and hardware gates pass. |
 
@@ -47,16 +47,20 @@ This is a point-in-time record of command output supplied during the current mig
 
 ### NucBox / JARVIS
 
-- JARVIS Tab5 trial service was observed active as a transient user service, running Uvicorn on `192.168.50.50:18879`.
-- Its process working directory was `/home/spare/JARVIS/experiments/stage11`, but its Python module and virtual environment were loaded from the retired Pocket application at `/home/spare/Pocket1-Retired-20261109-082325/pocket-ai-companion`. This is a migration defect: source ownership and runtime ownership are split.
+- JARVIS Tab5 trial service was observed active as a transient user service, running Uvicorn on a private host interface and dedicated trial port.
+- Its process working directory was the JARVIS Stage 11 workspace, but its Python module and virtual environment were loaded from the retired Pocket application at the archived Pocket application tree. This is a migration defect: source ownership and runtime ownership are split.
 - The gateway used TLS certificate/key files under the retired Pocket application tree. Do not delete or move these until a JARVIS-owned certificate migration is designed and verified.
-- JARVIS ASR tunnel was observed active, forwarding NucBox loopback port 18882 to LAPTOPAI `192.168.50.221:8080`. ASR `/health` returned HTTP 200; the exact inference route still needs contract verification.
+- JARVIS ASR tunnel was observed active, forwarding NucBox loopback port 18882 to LAPTOPAI the LAPTOPAI ASR service. ASR `/health` returned HTTP 200; the exact inference route still needs contract verification.
 - Kokoro container `jarvis-tts-trial` was observed running on loopback port 18880 with a 2 GiB memory limit and 6 CPU allocation. Sequential audio generation worked, but response WAV headers declared an invalid oversized data length (0xffffffff). Actual PCM was measurable from the returned bytes. The production adapter must normalize/validate audio length and enforce bounded synthesis time.
 - Kokoro measured synthesis latency for the supplied samples: 1.281 s for 2.173 s audio, 4.044 s for 7.641 s audio, and 5.989 s for 11.007 s audio. These are three sequential observations, not a statistically qualified benchmark.
 - Ollama reported `qwen4:35b-a3b-q4_K_M-64k`, 56.4B parameter family, 65,536 context, approximately 24 GB model size and 58%/42% CPU/GPU placement. NucBox GPU telemetry showed about 14,996 MiB / 16,311 MiB VRAM in use, with the Ollama process owning almost all of it. Do not load additional GPU models until resource headroom is measured.
 - Stage 11.11 verified-learning source had 33 passing tests in the supplied run, including negative tests rejecting malformed/unverified evidence. Its learning database contained one document. Stage 11.12 and candidate learning/state directories exist, but their status must be independently reconciled before selection.
-- Stage 10 shadow and Stage 10.2 registry timers were observed active in a systemd listing; their service outputs reported no production actions. Legacy Penny watchdog/email timers were separately observed inactive/disabled. These are distinct mechanisms and must not be conflated.
-- Stage 11.24 Operations dashboard was installed at `/home/spare/JARVIS/operations-dashboard`, release `20261230T040210Z`; its dashboard service was enabled/active and HTTP `http://127.0.0.1:8790/` returned 200. Kiosk activation was explicitly not performed. Keep it that way until preview approval and display-unit conflict review.
+- The read-only NucBox audit completed with zero collection errors. It found both Stage 10 shadow and Stage 10.2 registry services in a failed state while their timers remained active. This requires read-only inspection of recent unit results and timer history; do not assume a oneshot failure is harmless or restart either service yet.
+- The audit found the PocketAI API process active although its unit file state is disabled, and its gateway active. Determine what currently owns and supervises these processes before any retirement decision. A disabled unit file does not prove its process is stopped.
+- Penny review tunnel and Penny mentor-sync timer were active. Penny backup timer was active; the production-model timer was elapsed. These require ownership and last-run inspection before classification. Do not infer that a timer is currently executing from its enabled state.
+- The same audit found the Qwen model resident with roughly 15.0 GiB of 16.3 GiB GPU memory occupied, with the reported workload split between CPU and GPU. Do not load another GPU model or change model residency during migration.
+- The audit observed NeverEnding RPG containers, including a preview listener bound beyond loopback. This is existing project infrastructure, not a JARVIS migration target. Preserve it and do not alter network bindings as part of this work.
+- Stage 11.24 Operations dashboard was installed at the JARVIS operations-dashboard workspace, release `20261230T040210Z`; its dashboard service was enabled/active and HTTP the loopback dashboard endpoint returned 200. Kiosk activation was explicitly not performed. Keep it that way until preview approval and display-unit conflict review.
 - NeverEnding RPG containers and services were observed running. They are protected and out of scope for this migration.
 
 ### Tab5
@@ -67,7 +71,7 @@ This is a point-in-time record of command output supplied during the current mig
 
 ### MacBookAI
 
-- NucBox could reach `192.168.50.33` by ping and had an SSH local-forward process targeting that host.
+- NucBox could reach the MacBookAI private LAN address by ping and had an SSH local-forward process targeting that host.
 - SSH reachability does not prove the JARVIS specialist API, model availability, or tool-restricted reasoning behavior. Those require independent endpoint and real-model qualification.
 - Existing Mac creative/render workloads must remain untouched.
 
