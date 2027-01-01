@@ -10,7 +10,7 @@ from .contracts import Heartbeat, LeaseRequest, Finish, KnowledgeQuery
 from .store import Conflict
 
 
-def worker_router(scheduler, grants, bearer, knowledge):
+def worker_router(scheduler, grants, bearer, knowledge, learning=None):
     router = APIRouter(prefix="/v1/workers/{worker_id}")
 
     def authorize(worker_id: str, credentials: Annotated[
@@ -58,5 +58,14 @@ def worker_router(scheduler, grants, bearer, knowledge):
             raise HTTPException(403, "Knowledge search not granted")
         # Only operator-owned, explicitly ingested source text; no write route.
         return knowledge.search("operator", body.query, 5)
+
+    @router.post("/learning/search")
+    def search_lessons(worker_id: str, body: KnowledgeQuery,
+                       grant: Annotated[object, Depends(authorize)]):
+        if "research" not in grant.capabilities or learning is None:
+            raise HTTPException(403, "Approved lesson search not granted")
+        if worker_id not in {"nucbox", "macbookai"}:
+            raise HTTPException(403, "Learning scope not assigned to this worker")
+        return learning.search("operator", body.query, worker_id, 5)
 
     return router

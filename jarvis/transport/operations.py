@@ -27,6 +27,8 @@ def http_operation(actor, op, fields):
         return "POST", prefix + "/heartbeat", fields["body"]
     if op == "knowledge" and set(fields) == {"body"}:
         return "POST", prefix + "/knowledge/search", fields["body"]
+    if op == "learning" and set(fields) == {"body"}:
+        return "POST", prefix + "/learning/search", fields["body"]
     if op == "claim" and not fields:
         return "POST", prefix + "/claim", None
     if op in ("renew", "finish") and set(fields) == {"id", "body"}:
