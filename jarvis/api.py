@@ -126,7 +126,7 @@ def create_app(db_path: Path, token: str, worker_config=None):
         return [row for row in scheduler.status() if row["id"] in grants]
 
     app.include_router(dashboard_router())
-    app.include_router(worker_router(scheduler, grants, bearer, knowledge))
+    app.include_router(worker_router(scheduler, grants, bearer, knowledge, learning))
     app.include_router(knowledge_router(knowledge, operator))
     app.include_router(learning_router(learning, operator))
     return app
