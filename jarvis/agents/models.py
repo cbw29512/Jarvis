@@ -13,13 +13,18 @@ SYSTEM = system_prompt_for("nucbox")
 
 
 class Ollama:
-    def __init__(self, model, port=11434, timeout=90, image_root=None, role="nucbox", knowledge_client=None):
+    def __init__(self, model, port=11434, timeout=90, image_root=None, role="nucbox", knowledge_client=None, num_ctx=65536, num_predict=768):
         if not isinstance(model, str) or not model.strip():
             raise ValueError("An explicitly installed model is required")
         self.model = model
         self.role = role
         self.system = system_prompt_for(role)
         self.knowledge_client = knowledge_client
+        if type(num_ctx) is not int or not 4096 <= num_ctx <= 131072:
+            raise ValueError("Context window must be between 4096 and 131072 tokens")
+        if type(num_predict) is not int or not 128 <= num_predict <= 4096:
+            raise ValueError("Generation budget must be between 128 and 4096 tokens")
+        self.num_ctx, self.num_predict = num_ctx, num_predict
         self.http = Loopback(f"http://127.0.0.1:{port}", timeout)
         self.root = Path(image_root).resolve() if image_root else None
 
@@ -49,7 +54,7 @@ class Ollama:
             result = self.http.request("POST", "/api/chat", body={
                 "model": self.model, "stream": False,
                 "messages": [{"role": "system", "content": self.system}, message],
-                "options": {"num_ctx": 4096, "num_predict": 512, "temperature": 0.2},
+                "options": {"num_ctx": self.num_ctx, "num_predict": self.num_predict, "temperature": 0.2},
             })
             reply = result["message"]["content"]
             if result.get("done") is not True or not isinstance(reply, str) or not reply.strip():
