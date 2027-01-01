@@ -55,7 +55,7 @@ class Ollama:
             if result.get("done") is not True or not isinstance(reply, str) or not reply.strip():
                 raise ValueError("No complete visible model reply")
             return "MODEL DRAFT (not independently verified): " + reply.strip()
-        except Exception as exc:
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
             LOG.warning("Local model request failed: %s", type(exc).__name__)
             raise
 
@@ -108,6 +108,6 @@ class ACP:
             if reply.get("ok") is not True or not isinstance(reply.get("reply"), str) or not reply["reply"].strip():
                 raise ValueError("No visible reasoning result")
             return "MODEL DRAFT (not independently verified): " + reply["reply"].strip()
-        except Exception as exc:
+        except (OSError, ValueError, TypeError, KeyError) as exc:
             LOG.warning("Local ACP bridge failed: %s", type(exc).__name__)
             raise
