@@ -29,7 +29,7 @@ def adapters_for(role, config, client=None):
         elif cap == "operations.health" and set(settings) == {"port"}:
             adapters[cap] = RPGHealth(settings["port"])
         elif cap in ("conversation", "engineering", "vision"):
-            if not settings.keys() <= {"model", "port", "image_root", "role"}:
+            if not settings.keys() <= {"model", "port", "image_root", "role", "num_ctx", "num_predict"}:
                 raise ValueError("Invalid local model settings")
             model_settings = dict(settings)
             model_settings.setdefault("role", "nucbox" if role == "nucbox" else "technical")
