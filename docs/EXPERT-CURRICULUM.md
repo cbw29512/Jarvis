@@ -14,6 +14,7 @@ The standard is doctoral-level instructional rigor and the practical judgment ex
 | Embedded systems | ESP32, C++, audio capture, device protocols, OTA updates, flash partitions, watchdogs, power and hardware qualification | Tab5 firmware and voice terminal |
 | RPG / game engineering | 5e 2014 and 2024 rules as separate editions, rules engines, combat state, persistence, NPC simulation, social systems, quest graphs, AI DM, balancing and content licensing | D20 Iron Pit, DNDWebTTRPG, Dungeon Cards and One-Shot Forge |
 | Creative production | Story development, comic scripting, panel continuity, visual design, image generation, ComfyUI, video generation, FFmpeg, sound, typography, publishing and copyright | YouTube AI Lab and creative production workflows |
+| Psychology | Research methods, statistics, psychometrics, neuroscience, cognition, development, social and personality psychology, clinical and counseling research, health, organizational, cultural, forensic and cyberpsychology, ethics and evidence appraisal | Doctoral-depth teaching, evidence reviews, human factors, cybersecurity and user-facing assistant behavior |
 | Web / business systems | Browser extensions, privacy, SEO, content automation, e-commerce, analytics and product workflows | Browser tools, publishing and business applications |
 | Data engineering | SQL modeling, data quality, ETL, telemetry, metrics, analytics and reproducibility | SOC, operations and application projects |
 
