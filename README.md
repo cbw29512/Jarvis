@@ -20,6 +20,7 @@ Read:
 - [Knowledge, provenance and learning policy](docs/KNOWLEDGE-AND-LEARNING.md)
 - [Dual-brain routing contract](docs/DUAL-BRAIN-ROUTING.md)
 - [Implementation status and live integration gates](docs/IMPLEMENTATION-STATUS.md)
+- [Live-host source audit and migration blockers](docs/LIVE-HOST-SOURCE-AUDIT.md)
 
 ## Expert standard
 
