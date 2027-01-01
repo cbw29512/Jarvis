@@ -16,6 +16,10 @@ Branch: `feature/jarvis-2.0-dual-brain-expert-mvp`
 - MacBookAI can retrieve approved shared lessons when its research capability is granted.
 - README updated to describe JARVIS 2.0, not the retired assistant identity.
 
+## Live-host source audit
+
+The uploaded 2027-01-01 host archives are checksum-verified and summarized in [LIVE-HOST-SOURCE-AUDIT.md](LIVE-HOST-SOURCE-AUDIT.md). They confirm that the live NucBox gateway still imports runtime modules and uses its Python environment/TLS paths from the retired Pocket tree, and that the MacBookAI ComfyUI MCP server remains Penny-branded and Penny-path-bound. The NucBox capture also shows an 8,192-token active model context and an 800-character conversation prompt ceiling. The Mac specialist provider package and the MCP host launch configuration were not included, so those execution paths remain unqualified.
+
 ## Not yet qualified
 
 This GitHub repository is an isolated integration candidate. The live production systems use additional Stage 11 and MacBookAI service code that is not contained in this repository. No live deployment or production cutover has occurred from this branch.
