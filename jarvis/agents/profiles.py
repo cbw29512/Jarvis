@@ -8,7 +8,7 @@ ROLES = {
     "nucbox": {"capabilities": {"conversation", "operations.health", "research", "test.echo"}, "system": "Linux"},
     "windows": {"capabilities": {"engineering", "vision", "test.echo"}, "system": "Windows"},
     "laptopai": {"capabilities": {"conversation", "test.echo"}, "system": "Linux"},
-    "macbookai": {"capabilities": {"reasoning", "creative_story", "test.echo"}, "system": "Darwin"},
+    "macbookai": {"capabilities": {"reasoning", "research", "creative_story", "test.echo"}, "system": "Darwin"},
 }
 
 
