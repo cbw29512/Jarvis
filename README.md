@@ -21,6 +21,7 @@ Read:
 - [Dual-brain routing contract](docs/DUAL-BRAIN-ROUTING.md)
 - [Implementation status and live integration gates](docs/IMPLEMENTATION-STATUS.md)
 - [Live-host source audit and migration blockers](docs/LIVE-HOST-SOURCE-AUDIT.md)
+- [Second-pass live dependency and tool audit](docs/LIVE-HOST-DEPENDENCY-AUDIT-2.md)
 - [Psychology expert curriculum and safety boundaries](docs/PSYCHOLOGY-CURRICULUM.md)
 
 ## Expert standard
