@@ -19,6 +19,7 @@ Read:
 - [Expert curriculum derived from the operator's projects](docs/EXPERT-CURRICULUM.md)
 - [Knowledge, provenance and learning policy](docs/KNOWLEDGE-AND-LEARNING.md)
 - [Dual-brain routing contract](docs/DUAL-BRAIN-ROUTING.md)
+- [Implementation status and live integration gates](docs/IMPLEMENTATION-STATUS.md)
 
 ## Expert standard
 
