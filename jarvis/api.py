@@ -20,6 +20,8 @@ from .contracts import Submission
 from .dashboard_api import dashboard_router
 from .knowledge import Knowledge
 from .knowledge_api import knowledge_router
+from .learning import Learning
+from .learning_api import learning_router
 from .scheduler import Scheduler
 from .store import Conflict, TaskStore
 from .worker_api import worker_router
@@ -32,6 +34,7 @@ def create_app(db_path: Path, token: str, worker_config=None):
     store = TaskStore(db_path)
     scheduler = Scheduler(store)
     knowledge = Knowledge(store)
+    learning = Learning(store)
     bearer = HTTPBearer(auto_error=False)
 
     async def recover_loop():
@@ -46,7 +49,8 @@ def create_app(db_path: Path, token: str, worker_config=None):
     async def lifespan(_app):
         try:
             store.initialize()
-            LOG.info("Coordinator storage ready")
+            learning.initialize()
+            LOG.info("Coordinator and learning storage ready")
         except Exception:
             LOG.exception("Coordinator storage initialization failed")
             raise
@@ -124,6 +128,7 @@ def create_app(db_path: Path, token: str, worker_config=None):
     app.include_router(dashboard_router())
     app.include_router(worker_router(scheduler, grants, bearer, knowledge))
     app.include_router(knowledge_router(knowledge, operator))
+    app.include_router(learning_router(learning, operator))
     return app
 
 
