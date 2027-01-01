@@ -49,7 +49,7 @@ The supplied speech pipeline preserves all words in segmentation and fails rathe
 
 The specialist provider imports `model_api` and `profiles` as top-level modules. Those modules were not included in the archive. The provider checks the installed base and alias for Q8_0 quantization, verifies the system prompt and context capacity, checks for unrelated resident models, and then invokes the model API with a 300-second generation timeout. However, with `model_api.py` and `profiles.py` missing, the actual Ollama API payload, model alias configuration, context setting, keep-alive behavior and preflight logic cannot yet be independently audited.
 
-The captured `/api/ps` response is `{"models":[]}`: no model was resident at the time of collection. This is not proof the service is broken; it does mean the snapshot does not qualify live inference readiness.
+The captured `/api/ps` response is `{"models":[]}`: no model was resident at the time of collection. The provider's call to `generate` passes the literal `"2m"` in the seventh positional argument; because the imported `model_api.py` implementation is missing, the meaning of that argument (including whether it is Ollama keep-alive) cannot yet be confirmed. The preflight function checks model inventory and profile metadata but does not itself load or retain the model. This snapshot therefore does not qualify live inference readiness or 24/7 model residency.
 
 ### Tool execution and security boundary
 
