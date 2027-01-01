@@ -117,7 +117,8 @@ class Learning:
             raise ValueError("Assessment score is outside its valid range")
         passed, ident = int(score / max_score >= 0.9), str(uuid4())
         with self.store.connect() as db, db:
-            if not db.execute("SELECT 1 FROM learning_lessons WHERE id=? AND status='approved'", (lesson_id,)).fetchone():
+            if not db.execute("""SELECT 1 FROM learning_lessons l JOIN learning_sources s ON s.id=l.source_id
+              WHERE l.id=? AND l.status='approved' AND s.status='approved'""", (lesson_id,)).fetchone():
                 raise ValueError("Only approved lessons can be assessed")
             db.execute("INSERT INTO learning_assessments VALUES (?,?,?,?,?,?,?,?,?,?)",
                        (ident, lesson_id, agent_id, model, assessment_type, score, max_score, passed, evidence.strip(), now()))
